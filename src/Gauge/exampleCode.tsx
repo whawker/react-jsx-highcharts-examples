@@ -31,7 +31,7 @@ export default `
     <YAxis.Title y={-110}>Speed</YAxis.Title>
     <SolidGaugeSeries
       name='Speed'
-      data={[ this.state.kmph ]}
+      data={[kmph]}
       dataLabels={{
         format: '<div style="text-align:center"><span style="font-size:25px;color:black">{y}</span><br/><span style="font-size:12px;color:silver">km/h</span></div>',
         y: -50
