@@ -1,4 +1,4 @@
-import React, { Component } from 'react';
+import { useEffect, useState } from 'react';
 import Highcharts from 'highcharts';
 import 'highcharts/modules/heatmap';
 import 'highcharts/modules/treemap';
@@ -47,17 +47,10 @@ const formatData = data => {
   return formattedData;
 };
 
-class TreemapDrilldown extends Component {
+const TreemapDrilldown = () => {
+  const [treeData, setTreeData] = useState(null);
 
-  constructor (props) {
-    super(props);
-
-    this.state = {
-      treeData: null
-    };
-  }
-
-  componentDidMount () {
+  useEffect(() => {
     fetch('https://gist.githubusercontent.com/whawker/809cae1781f25db5f3c2dd7cee93b017/raw/94ca755307ac5651686467b5fa1844659b5817a3/data.json')
       .then(res => {
         if (res.ok) {
@@ -66,55 +59,50 @@ class TreemapDrilldown extends Component {
         throw new Error('Network response was not ok.');
       })
       .then(json => {
-        this.setState({
-          treeData: formatData(json)
-        })
+        setTreeData(formatData(json));
       });
-  }
+  }, []);
 
-  render () {
-    const treeData = this.state.treeData;
-    if (!treeData) return null;
+  if (!treeData) return null;
 
-    const levels = [{
-      level: 1,
-      dataLabels: {
-        enabled: true
-      },
-      borderWidth: 3
-    }];
-    const tooltipFormatter = function () {
-      return `${this.key}: ${this.point.value}`;
-    };
+  const levels = [{
+    level: 1,
+    dataLabels: {
+      enabled: true
+    },
+    borderWidth: 3
+  }];
+  const tooltipFormatter = function () {
+    return `${this.key}: ${this.point.value}`;
+  };
 
-    return (
-      <div className="app">
-        <HighchartsProvider Highcharts={Highcharts}>
-          <HighchartsChart>
-            <Title>Global Mortality Rate 2012, per 100,000 population</Title>
+  return (
+    <div className="app">
+      <HighchartsProvider Highcharts={Highcharts}>
+        <HighchartsChart>
+          <Title>Global Mortality Rate 2012, per 100,000 population</Title>
 
-            <Subtitle>Click points to drill down. Source: WHO.</Subtitle>
+          <Subtitle>Click points to drill down. Source: WHO.</Subtitle>
 
-            <XAxis />
+          <XAxis />
 
-            <YAxis>
-              <TreemapSeries
-                data={treeData}
-                allowDrillToNode
-                layoutAlgorithm="squarified"
-                animationLimit={1000}
-                dataLabels={{ enabled: false }}
-                levelIsConstant={false}
-                levels={levels} />
-            </YAxis>
+          <YAxis>
+            <TreemapSeries
+              data={treeData}
+              allowDrillToNode
+              layoutAlgorithm="squarified"
+              animationLimit={1000}
+              dataLabels={{ enabled: false }}
+              levelIsConstant={false}
+              levels={levels} />
+          </YAxis>
 
-            <Tooltip formatter={tooltipFormatter} />
-          </HighchartsChart>
-        </HighchartsProvider>
-        <ExampleCode name="TreemapDrilldown">{code}</ExampleCode>
-      </div>
-    );
-  }
-}
+          <Tooltip formatter={tooltipFormatter} />
+        </HighchartsChart>
+      </HighchartsProvider>
+      <ExampleCode name="TreemapDrilldown">{code}</ExampleCode>
+    </div>
+  );
+};
 
 export default TreemapDrilldown;
