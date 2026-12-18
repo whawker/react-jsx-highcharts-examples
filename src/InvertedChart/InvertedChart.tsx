@@ -1,7 +1,15 @@
-import React, { Component } from 'react';
+import { useMemo } from 'react';
 import Highcharts from 'highcharts';
 import {
-  HighchartsChart, Chart, HighchartsProvider, XAxis, YAxis, Title, Subtitle, AreaSplineSeries, Tooltip
+  HighchartsChart,
+  Chart,
+  HighchartsProvider,
+  XAxis,
+  YAxis,
+  Title,
+  Subtitle,
+  AreaSplineSeries,
+  Tooltip
 } from 'react-jsx-highcharts';
 import ExampleCode from '../utils/ExampleCode';
 import code from './exampleCode';
@@ -11,76 +19,95 @@ Highcharts.setOptions({
 });
 
 // Generates 1992-93 through 2017-18
-const seasons = Array.from({length: 26}, (v, k) => {
+const seasons = Array.from({ length: 26 }, (v, k) => {
   const year = k + 1992;
-  return `${year}-${(year + 1).toString().substr(2)}`
+  return `${year}-${(year + 1).toString().substr(2)}`;
 });
 
-class InvertedChart extends Component {
+const plotOptions = {
+  areaspline: {
+    fillOpacity: 1,
+    lineWidth: 0,
+    marker: {
+      enabled: false,
+      states: {
+        hover: { enabled: false }
+      }
+    }
+  }
+};
 
-  constructor (props) {
-    super(props);
+const positioner = (w, h, point) => ({ x: 0, y: point.plotY + h / 2 + 8 });
 
-    this.state = {
-      seasons,
+const InvertedChart = () => {
+  const { totalGoals, avgGoalsPerGame } = useMemo(
+    () => ({
       totalGoals: [
         1222, 1195, 1195, 988, 970, 1019, 959, 1060, 992, 1001, 1000, 1012, 974,
         944, 931, 1002, 942, 1053, 1063, 1066, 1063, 1052, 975, 1026, 1064, 1018
       ],
       avgGoalsPerGame: [
-        2.65, 2.59, 2.59, 2.6, 2.55, 2.68, 2.52, 2.79, 2.61, 2.63, 2.63, 2.66, 2.56,
-        2.48, 2.45, 2.64, 2.48, 2.77, 2.8, 2.81, 2.8, 2.77, 2.57, 2.7, 2.8, 2.68
+        2.65, 2.59, 2.59, 2.6, 2.55, 2.68, 2.52, 2.79, 2.61, 2.63, 2.63, 2.66,
+        2.56, 2.48, 2.45, 2.64, 2.48, 2.77, 2.8, 2.81, 2.8, 2.77, 2.57, 2.7,
+        2.8, 2.68
       ]
-    };
-  }
+    }),
+    []
+  );
 
-  render() {
-    const plotOptions = {
-      areaspline: {
-        fillOpacity: 1,
-        lineWidth: 0,
-        marker: {
-          enabled: false,
-          states: {
-            hover: { enabled: false }
-          }
-        }
-      }
-    };
+  return (
+    <div className="app">
+      <HighchartsProvider Highcharts={Highcharts}>
+        <HighchartsChart plotOptions={plotOptions}>
+          <Chart inverted marginLeft={300} height={650} />
 
-    const positioner = (w, h, point) => ({x: 0, y: point.plotY + (h / 2) + 8});
+          <Title>Premier League Goal Stats: 1992-93 to 2017-18</Title>
 
-    const { seasons, totalGoals, avgGoalsPerGame } = this.state;
+          <Subtitle>Source: myfootballfacts.com</Subtitle>
 
-    return (
-      <div className="app">
-        <HighchartsProvider Highcharts={Highcharts}>
-          <HighchartsChart plotOptions={plotOptions}>
-            <Chart inverted marginLeft={300} height={650} />
+          <XAxis
+            type="category"
+            categories={seasons}
+            crosshair={{ zIndex: 10 }}
+            lineWidth={0}
+            tickLength={0}
+          >
+            <XAxis.Title>Season</XAxis.Title>
+          </XAxis>
 
-            <Title>Premier League Goal Stats: 1992-93 to 2017-18</Title>
+          <YAxis min={800} gridLineWidth={0} labels={{ enabled: false }}>
+            <AreaSplineSeries
+              name="Total Goals"
+              data={totalGoals}
+              color="#38003c"
+            />
+          </YAxis>
 
-            <Subtitle>Source: myfootballfacts.com</Subtitle>
+          <YAxis
+            min={2.4}
+            max={7}
+            gridLineWidth={0}
+            labels={{ enabled: false }}
+          >
+            <AreaSplineSeries
+              name="Average Goals per Game"
+              data={avgGoalsPerGame}
+              color="#e90052"
+            />
+          </YAxis>
 
-            <XAxis type="category" categories={seasons} crosshair={{ zIndex: 10 }} lineWidth={0} tickLength={0}>
-              <XAxis.Title>Season</XAxis.Title>
-            </XAxis>
-
-            <YAxis min={800} gridLineWidth={0} labels={{ enabled: false }}>
-              <AreaSplineSeries name="Total Goals" data={totalGoals} color="#38003c" />
-            </YAxis>
-
-            <YAxis min={2.4} max={7} gridLineWidth={0} labels={{ enabled: false }}>
-              <AreaSplineSeries name="Average Goals per Game" data={avgGoalsPerGame} color="#e90052" />
-            </YAxis>
-
-            <Tooltip shared positioner={positioner} backgroundColor="transparent" borderWidth={0} shadow={false} />
-          </HighchartsChart>
-        </HighchartsProvider>
-        <ExampleCode name="InvertedChart">{code}</ExampleCode>
-      </div>
-    );
-  }
-}
+          <Tooltip
+            shared
+            positioner={positioner}
+            backgroundColor="transparent"
+            borderWidth={0}
+            shadow={false}
+          />
+        </HighchartsChart>
+      </HighchartsProvider>
+      <ExampleCode name="InvertedChart">{code}</ExampleCode>
+    </div>
+  );
+};
 
 export default InvertedChart;
