@@ -1,43 +1,30 @@
 export default `
-createRandomSeries = index => {
-  return {
-    name: \`Series$\{index}\`,
-    data: createRandomData(this.state.now, 1e8)
+const AddSeries = () => {
+  const [now] = useState(Date.now);
+  const [series, setSeries] = useState(() => [{
+    name: 'Profit',
+    data: createRandomData(now, 1e8)
+  }]);
+  const seriesCounter = useRef(1);
+
+  const handleAddSeries = e => {
+    e.preventDefault();
+    const newSeries = {
+      name: \`Series\${++seriesCounter.current}\`,
+      data: createRandomData(now, 1e8)
+    };
+    setSeries(currentSeries => [...currentSeries, newSeries]);
   };
-}
 
-handleAddSeries = e => {
-  e.preventDefault();
-  let { series, seriesCounter } = this.state;
-  seriesCounter++;
-  series.push(
-    this.createRandomSeries(seriesCounter)
-  );
+  const handleRemoveSeries = e => {
+    e.preventDefault();
+    const random = Math.random();
+    setSeries(currentSeries => {
+      const randomIndex = Math.floor(random * currentSeries.length);
+      return currentSeries.filter((_, index) => index !== randomIndex);
+    });
+  };
 
-  this.setState({
-    series,
-    seriesCounter
-  });
-}
-
-handleRemoveSeries = e => {
-  e.preventDefault();
-  const { series } = this.state;
-  const randomIndex = Math.floor(Math.random() * series.length);
-  series.splice(randomIndex, 1);
-
-  this.setState({
-    series
-  });
-}
-
-renderSeries = ({ name, data }) => {
-  return (
-    <LineSeries name={name} key={name} data={data} />
-  );
-}
-
-render() {
   return (
     <div className="app">
       <HighchartsProvider Highcharts={Highcharts}>
@@ -54,14 +41,16 @@ render() {
 
           <YAxis>
             <YAxis.Title>Price</YAxis.Title>
-            {this.state.series.map(this.renderSeries)}
+            {series.map(({ name, data }) => (
+              <LineSeries key={name} name={name}  data={data} />
+            ))}
           </YAxis>
         </HighchartsChart>
       </HighchartsProvider>
       <div className="btn-toolbar" role="toolbar">
-        <button className="btn btn-primary" onClick={this.handleAddSeries}>Add line series</button>
-        <button className="btn btn-danger" onClick={this.handleRemoveSeries}>Remove line series</button>
+        <button className="btn btn-primary" onClick={handleAddSeries}>Add line series</button>
+        <button className="btn btn-danger" onClick={handleRemoveSeries}>Remove line series</button>
       </div>
     </div>
   );
-}`;
+};`;
