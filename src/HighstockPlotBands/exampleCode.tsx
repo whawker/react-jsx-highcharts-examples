@@ -1,22 +1,45 @@
 export default `
-renderPlotBand = ({ from, to, title }) => {
-  const id = \`band-\${from}-\${to}\`;
-  return (
-    <PlotBand key={id} from={from} to={to} color="rgba(68, 170, 213, 0.3)">
-      <PlotBand.Label>{title}</PlotBand.Label>
-    </PlotBand>
-  );
-}
+const App = () => {
+  const { unitSales, campaigns, notableEvents } = useMemo(() => {
+    const now = Date.now();
+    const unitSales = createRandomData(now, 1e8);
+    return {
+      unitSales,
+      campaigns: [
+        {
+          from: unitSales[9][0],
+          to: unitSales[23][0],
+          title: 'US TV advert campaign'
+        },
+        {
+          from: unitSales[50][0],
+          to: unitSales[57][0],
+          title: 'UK Radio advert campaign'
+        }
+      ],
+      notableEvents: [
+        { x: unitSales[0][0], title: 'North American Launch Date' },
+        { x: unitSales[30][0], title: 'European Launch Date' },
+        { x: unitSales[85][0], title: 'Asian Launch Date' }
+      ]
+    };
+  }, []);
 
-renderNavPlotBand = ({ from, to }) => {
-  const id = \`nav-band-\${from}-\${to}\`;
-  return (
-    <PlotBand key={id} from={from} to={to} color="rgba(68, 170, 213, 0.3)" />
-  );
-}
+  const renderPlotBand = ({ from, to, title }) => {
+    const id = \`band-\${from}-\${to}\`;
+    return (
+      <PlotBand key={id} from={from} to={to} color="rgba(68, 170, 213, 0.3)">
+        <PlotBand.Label>{title}</PlotBand.Label>
+      </PlotBand>
+    );
+  };
 
-render () {
-  const { unitSales, notableEvents, campaigns } = this.state;
+  const renderNavPlotBand = ({ from, to }) => {
+    const id = \`nav-band-\${from}-\${to}\`;
+    return (
+      <PlotBand key={id} from={from} to={to} color="rgba(68, 170, 213, 0.3)" />
+    );
+  };
 
   return (
     <div className="app">
@@ -28,23 +51,23 @@ render () {
 
           <XAxis>
             <XAxis.Title>Date</XAxis.Title>
-            {campaigns.map(this.renderPlotBand)}
+            {campaigns.map(renderPlotBand)}
           </XAxis>
 
           <YAxis>
             <YAxis.Title>Cars sold per day</YAxis.Title>
             <AreaSplineSeries id="unitSales" name="Unit Sales" data={unitSales} />
-            <FlagSeries id="events" onSeries="unitSales" data={notableEvents} />
+            <FlagsSeries id="events" onSeries="unitSales" data={notableEvents} />
           </YAxis>
 
           <Navigator>
             <Navigator.Series seriesId="unitSales" />
             <Navigator.XAxis labels={{ x: 0, y: 12 }}>
-              {campaigns.map(this.renderNavPlotBand)}
+              {campaigns.map(renderNavPlotBand)}
             </Navigator.XAxis>
           </Navigator>
         </HighchartsStockChart>
       </HighchartsProvider>
     </div>
   );
-}`;
+};`;
