@@ -7,66 +7,61 @@ const frameworks = {
   preact:         { name: 'Preact',   color: '#673ab8' }
 };
 
-class LoadingExample extends Component {
+const LoadingExample = () => {
+  const [npmPackages] = useState(Object.keys(frameworks));
+  const [downloads, setDownloads] = useState(
+    Object.keys(frameworks).reduce((res, name) => {
+      res[name] = [];
+      return res;
+    }, {})
+  );
+  const [loaded, setLoaded] = useState(false);
+  const now = new Date().setHours(0, 0, 0, 0);
 
-  constructor (props) {
-    super(props);
+  useEffect(() => {
+    npmApiDownloadsRange('last-year', npmPackages).then(downloads => {
+      setDownloads(downloads);
+      setLoaded(true);
+    });
+  }, [npmPackages]);
 
-    this.state = {
-      now: new Date().setHours(0, 0, 0, 0),
-      frameworks,
-      npmPackages: Object.keys(frameworks),
-      downloads: Object.keys(frameworks).reduce((res, name) => { res[name] = []; return res; }, {}),
-      loaded: false
-    };
-  }
+  const renderSeries = pkgName => (
+    <LineSeries
+      {...frameworks[pkgName]}
+      data={downloads[pkgName]}
+      key={pkgName}
+    />
+  );
 
-  componentWillMount () {
-    const { npmPackages } = this.state;
+  return (
+    <div className="app">
+      <HighchartsProvider Highcharts={Highcharts}>
+        <HighchartsChart plotOptions={plotOptions}>
+          <Title>Display "Fetching data..." Until Async Task Completes</Title>
 
-    npmApiDownloadsRange('last-year', npmPackages)
-      .then(downloads => this.setState({ downloads }))
-      .then(() => this.setState({ loaded: true }));
-  }
+          <Subtitle>
+            NPM Download Stats of Selected Front End Frameworks. Source:
+            api.npmjs.org
+          </Subtitle>
 
-  renderSeries = pkgName => {
-    const meta = this.state.frameworks[pkgName];
-    const data = this.state.downloads[pkgName];
-    return (
-      <LineSeries {...meta} data={data} key={pkgName} />
-    );
-  }
+          <Loading isLoading={!loaded}>Fetching data...</Loading>
 
-  render() {
-    const { npmPackages, now, loaded } = this.state;
+          <Legend layout="vertical" align="right" verticalAlign="middle" />
 
-    return (
-      <div className="app">
-        <HighchartsProvider Highcharts={Highcharts}>
-          <HighchartsChart plotOptions={plotOptions}>
-            <Title>Display "Fetching data..." Until Async Task Completes</Title>
+          <Tooltip shared />
 
-            <Subtitle>NPM Download Stats of Selected Front End Frameworks. Source: api.npmjs.org</Subtitle>
+          <XAxis type="datetime" min={now - YEAR_MS} max={now}>
+            <XAxis.Title>Date</XAxis.Title>
+          </XAxis>
 
-            <Loading isLoading={!loaded}>Fetching data...</Loading>
-
-            <Legend layout="vertical" align="right" verticalAlign="middle" />
-
-            <Tooltip shared />
-
-            <XAxis type="datetime" min={now - YEAR_MS} max={now}>
-              <XAxis.Title>Date</XAxis.Title>
-            </XAxis>
-
-            <YAxis min={0} max={500000}>
-              <YAxis.Title>Number of downloads</YAxis.Title>
-              {npmPackages.map(this.renderSeries)}
-            </YAxis>
-          </HighchartsChart>
-        </HighchartsProvider>
-      </div>
-    );
-  }
-}
+          <YAxis min={1000} type="logarithmic">
+            <YAxis.Title>Number of downloads</YAxis.Title>
+            {npmPackages.map(renderSeries)}
+          </YAxis>
+        </HighchartsChart>
+      </HighchartsProvider>
+    </div>
+  );
+};
 
 export default LoadingExample;`;
