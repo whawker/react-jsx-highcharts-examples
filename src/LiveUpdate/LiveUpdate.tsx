@@ -1,96 +1,95 @@
-import React, { Component } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Highcharts from 'highcharts';
 import {
-  HighchartsChart, Chart, HighchartsProvider, XAxis, YAxis, Title, Legend, LineSeries
+  HighchartsChart,
+  Chart,
+  HighchartsProvider,
+  XAxis,
+  YAxis,
+  Title,
+  Legend,
+  LineSeries
 } from 'react-jsx-highcharts';
 import ExampleCode from '../utils/ExampleCode';
 import code from './exampleCode';
 import { createRandomData, addDataPoint } from '../utils/data-helpers';
 
-class LiveUpdate extends Component {
-
-  constructor (props) {
-    super(props);
-
+const LiveUpdate = () => {
+  const [data, setData] = useState(() => {
     const now = Date.now();
-    this.state = {
+    return {
       data1: createRandomData(now),
-      data2: createRandomData(now),
-      liveUpdate: false
+      data2: createRandomData(now)
     };
-  }
+  });
+  const [liveUpdate, setLiveUpdate] = useState(false);
+  const intervalRef = useRef(null);
 
-  componentDidMount () {
-    this.handleStartLiveUpdate();
-  }
-
-  componentWillUnmount () {
-    window.clearInterval(this.state.liveUpdate);
-  }
-
-  updateLiveData = () => {
-    const { data1, data2 } = this.state;
-
-    this.setState({
+  const updateLiveData = () => {
+    setData(({ data1, data2 }) => ({
       data1: addDataPoint(data1),
       data2: addDataPoint(data2)
-    });
-  }
+    }));
+  };
 
-  handleStartLiveUpdate = e => {
+  const handleStartLiveUpdate = e => {
     e && e.preventDefault();
-    this.setState({
-      liveUpdate: window.setInterval(this.updateLiveData, 1000)
-    });
-  }
+    intervalRef.current = window.setInterval(updateLiveData, 1000);
+    setLiveUpdate(true);
+  };
 
-  handleStopLiveUpdate = e => {
+  const handleStopLiveUpdate = e => {
     e.preventDefault();
-    window.clearInterval(this.state.liveUpdate);
-    this.setState({
-      liveUpdate: false
-    });
-  }
+    window.clearInterval(intervalRef.current);
+    setLiveUpdate(false);
+  };
 
-  render () {
-    const { data1, data2, liveUpdate } = this.state;
+  useEffect(() => {
+    handleStartLiveUpdate();
+    return () => window.clearInterval(intervalRef.current);
+  }, []);
 
-    return (
-      <div className="app">
-        <HighchartsProvider Highcharts={Highcharts}>
-          <HighchartsChart>
-            <Chart />
+  const { data1, data2 } = data;
 
-            <Title>Dynamically updating data</Title>
+  return (
+    <div className="app">
+      <HighchartsProvider Highcharts={Highcharts}>
+        <HighchartsChart>
+          <Chart />
 
-            <Legend>
-              <Legend.Title>Legend</Legend.Title>
-            </Legend>
+          <Title>Dynamically updating data</Title>
 
-            <XAxis type="datetime">
-              <XAxis.Title>Time</XAxis.Title>
-            </XAxis>
+          <Legend>
+            <Legend.Title>Legend</Legend.Title>
+          </Legend>
 
-            <YAxis>
-              <YAxis.Title>Pressure (m)</YAxis.Title>
-              <LineSeries name="Sensor 1" data={data1} />
-              <LineSeries name="Sensor 2" data={data2} />
-            </YAxis>
-          </HighchartsChart>
-        </HighchartsProvider>
-        <div>
-          {!liveUpdate && (
-            <button className="btn btn-success" onClick={this.handleStartLiveUpdate}>Live update</button>
-          )}
-          {liveUpdate && (
-            <button className="btn btn-danger" onClick={this.handleStopLiveUpdate}>Stop update</button>
-          )}
-        </div>
+          <XAxis type="datetime">
+            <XAxis.Title>Time</XAxis.Title>
+          </XAxis>
 
-        <ExampleCode name="LiveUpdate">{code}</ExampleCode>
+          <YAxis>
+            <YAxis.Title>Pressure (m)</YAxis.Title>
+            <LineSeries name="Sensor 1" data={data1} />
+            <LineSeries name="Sensor 2" data={data2} />
+          </YAxis>
+        </HighchartsChart>
+      </HighchartsProvider>
+      <div>
+        {!liveUpdate && (
+          <button className="btn btn-success" onClick={handleStartLiveUpdate}>
+            Live update
+          </button>
+        )}
+        {liveUpdate && (
+          <button className="btn btn-danger" onClick={handleStopLiveUpdate}>
+            Stop update
+          </button>
+        )}
       </div>
-    );
-  }
-}
+
+      <ExampleCode name="LiveUpdate">{code}</ExampleCode>
+    </div>
+  );
+};
 
 export default LiveUpdate;

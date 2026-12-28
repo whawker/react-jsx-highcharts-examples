@@ -1,44 +1,72 @@
 export default `
-updateLiveData = () => {
-  const { data1, data2 } = this.state;
-
-  this.setState({
-    data1: addDataPoint(data1),
-    data2: addDataPoint(data2)
+const LiveUpdate = () => {
+  const [data, setData] = useState(() => {
+    const now = Date.now();
+    return {
+      data1: createRandomData(now),
+      data2: createRandomData(now)
+    };
   });
-}
+  const [liveUpdate, setLiveUpdate] = useState(false);
+  const intervalRef = useRef(null);
 
-handleStartLiveUpdate = e => {
-  e && e.preventDefault();
-  this.setState({
-    liveUpdate: window.setInterval(this.updateLiveData, 1000)
-  });
-}
+  const updateLiveData = () => {
+    setData(({ data1, data2 }) => ({
+      data1: addDataPoint(data1),
+      data2: addDataPoint(data2)
+    }));
+  };
 
-render () {
-  const { data1, data2 } = this.state;
+  const handleStartLiveUpdate = e => {
+    e && e.preventDefault();
+    intervalRef.current = window.setInterval(updateLiveData, 1000);
+    setLiveUpdate(true);
+  };
+
+  const handleStopLiveUpdate = e => {
+    e.preventDefault();
+    window.clearInterval(intervalRef.current);
+    setLiveUpdate(false);
+  };
+
+  useEffect(() => {
+    handleStartLiveUpdate();
+    return () => window.clearInterval(intervalRef.current);
+  }, []);
+
+  const { data1, data2 } = data;
 
   return (
-    <HighchartsProvider Highcharts={Highcharts}>
-      <HighchartsChart>
-        <Chart />
+    <div className="app">
+      <HighchartsProvider Highcharts={Highcharts}>
+        <HighchartsChart>
+          <Chart />
 
-        <Title>Dynamically updating data</Title>
+          <Title>Dynamically updating data</Title>
 
-        <Legend>
-          <Legend.Title>Legend</Legend.Title>
-        </Legend>
+          <Legend>
+            <Legend.Title>Legend</Legend.Title>
+          </Legend>
 
-        <XAxis type="datetime">
-          <XAxis.Title>Time</XAxis.Title>
-        </XAxis>
+          <XAxis type="datetime">
+            <XAxis.Title>Time</XAxis.Title>
+          </XAxis>
 
-        <YAxis>
-          <YAxis.Title>Pressure (m)</YAxis.Title>
-          <LineSeries name="Sensor 1" data={data1} />
-          <LineSeries name="Sensor 2" data={data2} />
-        </YAxis>
-      </HighchartsChart>
-    </HighchartsProvider>
+          <YAxis>
+            <YAxis.Title>Pressure (m)</YAxis.Title>
+            <LineSeries name="Sensor 1" data={data1} />
+            <LineSeries name="Sensor 2" data={data2} />
+          </YAxis>
+        </HighchartsChart>
+      </HighchartsProvider>
+      <div>
+        {!liveUpdate && (
+          <button className="btn btn-success" onClick={handleStartLiveUpdate}>Live update</button>
+        )}
+        {liveUpdate && (
+          <button className="btn btn-danger" onClick={handleStopLiveUpdate}>Stop update</button>
+        )}
+      </div>
+    </div>
   );
-}`;
+};`;
